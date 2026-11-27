@@ -1,0 +1,15 @@
+# Install torch and torchvision for your CUDA version first.
+diffusers>=0.33,<0.36
+transformers>=4.41,<5
+accelerate>=1,<2
+peft>=0.14,<0.18
+datasets>=3,<5
+numpy
+Pillow
+safetensors
+tensorboard
+scikit-learn
+matplotlib
+torchmetrics>=1.5,<2
+torch-fidelity
+jupyterlab

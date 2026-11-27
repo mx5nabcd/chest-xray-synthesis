@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding=utf-8
 # Copyright 2025 The HuggingFace Inc. team. All rights reserved.
-# Portfolio edition: accepts a local caption CSV and configurable image directory.
+# Modified to support local image paths in caption CSV files.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -148,7 +148,7 @@ def log_validation(
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Simple example of a training script.")
+    parser = argparse.ArgumentParser(description="Fine-tune a Stable Diffusion U-Net with LoRA on image-caption pairs.")
     parser.add_argument(
         "--pretrained_model_name_or_path",
         type=str,
@@ -598,7 +598,9 @@ def main():
 
     # In distributed training, the load_dataset function guarantees that only one local process can concurrently
     # download the dataset.
-    if args.dataset_name and Path(args.dataset_name).suffix.lower() == ".csv" and Path(args.dataset_name).is_file():
+    if args.dataset_name and Path(args.dataset_name).suffix.lower() == ".csv":
+        if not Path(args.dataset_name).is_file():
+            raise FileNotFoundError(f"Caption CSV does not exist: {args.dataset_name}")
         dataset = load_dataset("csv", data_files={"train": args.dataset_name}, cache_dir=args.cache_dir)
     elif args.dataset_name is not None:
         # Downloading and loading a dataset from the hub.
@@ -958,6 +960,7 @@ def main():
             safe_serialization=True,
         )
 
+        images = []
         # Final inference
         # Load previous pipeline
         if args.validation_prompt is not None:
